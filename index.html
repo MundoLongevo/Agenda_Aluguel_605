@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#173b52">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Agenda JP">
+<meta name="application-name" content="Agenda JP">
+<meta name="description" content="Agenda de reservas, pagamentos e limpeza do apartamento em João Pessoa.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23173b52'/%3E%3Crect x='19' y='24' width='62' height='58' rx='8' fill='white'/%3E%3Cpath d='M19 39h62' stroke='%23245d72' stroke-width='7'/%3E%3Cpath d='M34 17v15M66 17v15' stroke='white' stroke-width='7' stroke-linecap='round'/%3E%3Cpath d='m34 59 10 10 23-23' fill='none' stroke='%232b9b68' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<title>Agenda do Apartamento | João Pessoa</title>
+<style>
+:root{--navy:#173b52;--ink:#20313b;--muted:#71808a;--line:#e2e9ed;--bg:#f4f7f8;--blue:#dcecf8;--blueText:#245477;--orange:#ffedcf;--orangeText:#865719;--green:#dff2e6;--greenText:#246542;--red:#fde5e3;--redText:#9a3731}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{background:linear-gradient(130deg,#173b52,#245d72);color:white;padding:18px 18px 21px;position:relative}
+.wrap{max-width:1050px;margin:auto}.brand{display:flex;align-items:center;gap:12px}.appicon{width:48px;height:48px;flex:0 0 48px;filter:drop-shadow(0 3px 7px #0002)}.brand h1{margin:0;font-size:22px}.brand .eyebrow{margin-bottom:3px}header .eyebrow{font-size:12px;letter-spacing:.13em;text-transform:uppercase;opacity:.8}h1{font-size:25px;margin:5px 0 3px}header p{margin:0;opacity:.86;font-size:14px}.property-address{display:block;margin-top:4px;font-size:12px;line-height:1.35;opacity:.88}.property-address strong{font-weight:750}
+main{max-width:1050px;margin:0 auto;padding:16px}.appnav{display:flex;gap:8px;margin:12px 0 14px}.appnav a{flex:1;text-align:center;text-decoration:none;color:var(--navy);background:#e8eff3;border-radius:10px;padding:10px 6px;font-size:12px;font-weight:700}.appnav a:active{background:#d7e5ec}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:-4px}
+.stat{background:white;border:1px solid var(--line);border-radius:14px;padding:13px;min-width:0;box-shadow:0 2px 8px #18384a08}
+.stat small{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.04em}.stat strong{display:block;font-size:20px;margin-top:4px;overflow-wrap:anywhere}
+.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:14px;box-shadow:0 2px 8px #18384a08}
+.panelhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h2{font-size:17px;margin:0}.monthnav{display:flex;align-items:center;gap:10px}.monthnav strong{min-width:150px;text-align:center;text-transform:capitalize}
+button{border:0;border-radius:10px;padding:10px 13px;font-weight:650;font-size:13px;cursor:pointer}
+.primary{background:var(--navy);color:white}.secondary{background:#edf3f6;color:var(--navy)}.danger{background:var(--red);color:var(--redText)}.smallbtn{padding:7px 10px}
+.legend{display:flex;gap:13px;flex-wrap:wrap;margin:14px 0 10px;color:var(--muted);font-size:12px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px}
+.calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.weekday{text-align:center;color:var(--muted);font-size:11px;font-weight:700;padding:5px 0}
+.day{min-height:94px;border:1px solid var(--line);border-radius:10px;padding:7px;background:#fff;min-width:0;overflow:hidden}
+.day.muted{opacity:.35;background:#f8fafb}.day.today{outline:2px solid #6d9bb5;outline-offset:-2px}
+.daynum{font-size:13px;font-weight:750}.day.free{background:#f4fbf6}.day.clean{background:var(--orange);border-color:#f0d7a8}.day.booked{background:var(--blue);border-color:#c5dced}
+.day .tag{display:block;font-size:10px;font-weight:750;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.day.booked .tag{color:var(--blueText)}.day.clean .tag{color:var(--orangeText)}.day.free .tag{color:var(--greenText)}
+.day .guest{font-size:10px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.day .money{font-size:10px;color:#4c6472;margin-top:3px}
+.day button{display:none}
+.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-top:13px}
+label{display:block;font-size:12px;font-weight:700;color:#53636c;margin-bottom:5px}
+input,textarea,select{width:100%;border:1px solid #d7e0e5;border-radius:9px;padding:11px 10px;font:inherit;font-size:14px;background:white;color:var(--ink)}
+textarea{min-height:70px;resize:vertical}.full{grid-column:1/-1}.checkrow{display:flex;align-items:center;gap:9px;font-size:13px}.checkrow input{width:auto}
+.formactions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+.list{display:grid;gap:9px;margin-top:13px}
+.booking{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.booking h3{font-size:14px;margin:0 0 3px}.booking p{font-size:12px;color:var(--muted);margin:3px 0}
+.status{font-size:11px;font-weight:750;border-radius:20px;padding:5px 8px;white-space:nowrap}.paid{background:var(--green);color:var(--greenText)}.pending{background:var(--orange);color:var(--orangeText)}
+.empty{color:var(--muted);font-size:13px;padding:14px 0}
+.note{font-size:11px;color:var(--muted);margin-top:10px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:650px){main{padding:12px}.brand h1{font-size:19px}.appicon{width:43px;height:43px;flex-basis:43px}.appnav{position:sticky;top:0;z-index:5;background:var(--bg);padding:5px 0;display:flex}.appnav a{font-size:11px;padding:10px 4px}.stats{grid-template-columns:repeat(2,1fr)}.stat strong{font-size:18px}.panel{padding:12px}.day{min-height:77px;padding:5px 4px}.day .tag{font-size:9px}.day .guest,.day .money{font-size:9px}.weekday{font-size:10px}.monthnav strong{min-width:125px;font-size:13px}.formgrid{grid-template-columns:1fr}.full{grid-column:auto}.booking{display:block}.booking .status{display:inline-block;margin-top:7px}}
+@media print{
+ @page{size:A4 landscape;margin:10mm}
+ body{background:white;font-size:11px}header{padding:10px 14px;background:#173b52!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ header h1{font-size:19px}.property-address{font-size:10px}.appnav{display:none}main{max-width:none;padding:8px 0}
+ .stats{margin:8px 0;grid-template-columns:repeat(4,1fr)}.stat{padding:7px;box-shadow:none}
+ .stat strong{font-size:14px}.panel{box-shadow:none;padding:9px;margin-top:8px;break-inside:avoid}
+ .no-print,.formpanel,.toolbar,.booking-actions,footer{display:none!important}
+ .calendar{gap:3px}.day{min-height:63px;padding:4px;border-radius:4px}.weekday{padding:2px}
+ .day .tag{font-size:8px}.day .guest,.day .money{font-size:8px}
+ #bookingListPanel{break-inside:avoid} .booking{padding:6px}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap brand">
+<svg class="appicon" viewBox="0 0 100 100" role="img" aria-label="Ícone Agenda JP"><rect width="100" height="100" rx="22" fill="#ffffff"/><rect x="14" y="22" width="72" height="64" rx="9" fill="#eaf2f6"/><path d="M14 40h72" stroke="#245d72" stroke-width="8"/><path d="M33 15v17M67 15v17" stroke="#ffffff" stroke-width="8" stroke-linecap="round"/><path d="m31 61 12 12 27-29" fill="none" stroke="#279568" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<div><div class="eyebrow">Controle de hospedagens</div><h1>Agenda JP · Apartamento 605</h1><p>Edifício Santa Rita de Cássia</p><span class="property-address"><strong>Rua Argemiro de Figueiredo, 2100</strong><br>Jardim Oceania · João Pessoa, PB</span></div></div></header>
+<main>
+<nav class="appnav no-print"><a href="#calendarPanel">▦ Calendário</a><a href="#formPanel">＋ Reserva</a><a href="#bookingListPanel">☷ Reservas</a></nav>
+<section class="stats" aria-label="Resumo do mês">
+ <div class="stat"><small>Reservas no mês</small><strong id="sBookings">0</strong></div>
+ <div class="stat"><small>Valor combinado</small><strong id="sTotal">R$ 0</strong></div>
+ <div class="stat"><small>Já recebido</small><strong id="sPaid">R$ 0</strong></div>
+ <div class="stat"><small>A receber</small><strong id="sDue">R$ 0</strong></div>
+</section>
+<section class="panel" id="calendarPanel">
+ <div class="panelhead">
+  <h2>Calendário mensal</h2>
+  <div class="monthnav no-print"><button class="secondary" id="prev">‹</button><strong id="monthLabel"></strong><button class="secondary" id="next">›</button><button class="secondary smallbtn" id="today">Hoje</button></div>
+  <strong id="printMonth" style="display:none"></strong>
+ </div>
+ <div class="legend">
+  <span><i class="dot" style="background:var(--blue)"></i>Hospedagem</span>
+  <span><i class="dot" style="background:var(--orange)"></i>Limpeza</span>
+  <span><i class="dot" style="background:var(--green)"></i>Livre</span>
+ </div>
+ <div class="calendar" id="calendar"></div>
+ <div class="note">A data de saída é o último dia da hospedagem. O dia seguinte fica automaticamente reservado para limpeza e não aceita novo check-in.</div>
+</section>
+<section class="panel formpanel" id="formPanel">
+ <div class="panelhead"><h2 id="formTitle">Adicionar reserva</h2><span class="note">Preencha os dados da hospedagem</span></div>
+ <form id="bookingForm">
+  <div class="formgrid">
+   <div class="full"><label for="guest">Nome do hóspede *</label><input id="guest" required maxlength="80" placeholder="Nome e sobrenome"></div>
+   <div><label for="phone">Telefone / WhatsApp (opcional)</label><input id="phone" type="tel" maxlength="30" placeholder="(83) 9 9999-9999"></div>
+   <div><label for="email">E-mail (opcional)</label><input id="email" type="email" maxlength="100" placeholder="hospede@email.com"></div>
+   <div><label for="guests">Quantidade de hóspedes (opcional)</label><input id="guests" type="number" min="1" max="30" step="1" placeholder="Ex.: 4"></div>
+   <div><label for="source">Origem da reserva (opcional)</label><select id="source"><option value="">Selecione, se desejar</option><option>Direta</option><option>Airbnb</option><option>Booking.com</option><option>Indicação</option><option>Outra plataforma</option></select></div>
+   <div><label for="start">Entrada</label><input id="start" type="date" required></div>
+   <div><label for="end">Saída</label><input id="end" type="date" required></div>
+   <div><label for="amount">Valor combinado (R$)</label><input id="amount" type="number" min="0" step="0.01" required placeholder="0,00"></div>
+   <div><label for="received">Valor recebido (R$)</label><input id="received" type="number" min="0" step="0.01" value="0" placeholder="0,00"></div>
+   <div class="full"><label class="checkrow"><input id="paid" type="checkbox"> Pagamento integral recebido</label></div>
+   <div><label for="arrival">Horário previsto de chegada (opcional)</label><input id="arrival" type="time"></div>
+   <div><label for="departure">Horário previsto de saída (opcional)</label><input id="departure" type="time"></div>
+   <div class="full"><label for="notes">Anotações sobre o contato ou a reserva (opcional)</label><textarea id="notes" maxlength="2000" placeholder="Escreva aqui qualquer informação importante: combinações, preferências, pedidos, sinal, detalhes da estadia..."></textarea></div>
+  </div>
+  <div class="formactions"><button class="primary" type="submit" id="saveBtn">Salvar reserva</button><button class="secondary" type="button" id="cancelEdit" hidden>Cancelar edição</button></div>
+  <div class="note">Os dados ficam salvos neste navegador e neste aparelho. Exporte um backup regularmente para não perder seus registros.</div>
+ </form>
+</section>
+<section class="panel" id="bookingListPanel">
+ <div class="panelhead"><h2>Reservas do mês</h2><div class="toolbar no-print"><button class="primary" id="exportPdf">Exportar mês em PDF</button><button class="secondary" id="backup">Baixar backup</button><button class="secondary" id="restoreBtn">Importar backup</button><input id="restoreFile" type="file" accept="application/json" hidden></div></div>
+ <div class="list" id="bookingList"></div>
+</section>
+<footer class="wrap" style="padding:4px 16px 22px;text-align:center;color:#71808a;font-size:11px">Agenda JP · Seus registros ficam neste aparelho. Para acesso rápido, use “Adicionar à tela inicial” no menu do navegador.</footer>
+</main>
+<script>
+(()=>{
+const KEY='agenda_apartamento_jp_v1';
+let bookings=[];let cursor=new Date();cursor.setDate(1);let editing=null;
+const $=id=>document.getElementById(id);
+const money=n=>(Number(n)||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const parseDate=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d,12)};
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const plusDay=s=>{let d=parseDate(s);d.setDate(d.getDate()+1);return iso(d)};
+const monthName=d=>d.toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
+function load(){try{bookings=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(bookings))bookings=[]}catch{bookings=[]}}
+function save(){localStorage.setItem(KEY,JSON.stringify(bookings))}
+function overlaps(a,b){return bookings.some(x=>x.id!==editing && a<=x.clean && b>=x.start)}
+function monthBookings(){let first=iso(new Date(cursor.getFullYear(),cursor.getMonth(),1));let last=iso(new Date(cursor.getFullYear(),cursor.getMonth()+1,0));return bookings.filter(b=>b.start<=last&&b.clean>=first)}
+function render(){
+ const y=cursor.getFullYear(),m=cursor.getMonth(),first=new Date(y,m,1),offset=(first.getDay()+6)%7,days=new Date(y,m+1,0).getDate();
+ $('monthLabel').textContent=monthName(cursor);$('printMonth').textContent=monthName(cursor);
+ const items=monthBookings();let total=items.reduce((s,b)=>s+Number(b.amount||0),0),received=items.reduce((s,b)=>s+Number(b.received||0),0);
+ $('sBookings').textContent=items.length;$('sTotal').textContent=money(total);$('sPaid').textContent=money(received);$('sDue').textContent=money(Math.max(0,total-received));
+ const cells=[];const today=iso(new Date());
+ for(let i=0;i<42;i++){
+  let n=i-offset+1, date=new Date(y,m,n), inMonth=n>=1&&n<=days, ds=iso(date);
+  let stay=bookings.find(b=>ds>=b.start&&ds<=b.end);
+  let clean=bookings.find(b=>ds===b.clean);
+  let cls=inMonth?'free':'muted',tag='Livre',guest='',amt='';
+  if(stay){cls='booked';tag='Hospedagem';guest=stay.guest;amt=money(stay.amount)}
+  else if(clean){cls='clean';tag='Limpeza';guest=clean.guest}
+  cells.push(`<div class="day ${cls} ${ds===today?'today':''}"><div class="daynum">${date.getDate()}</div>${inMonth?`<span class="tag">${tag}</span><div class="guest">${esc(guest)}</div>${stay?`<div class="money">${amt}</div>`:''}`:''}</div>`);
+ }
+ $('calendar').innerHTML=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'].map(x=>`<div class="weekday">${x}</div>`).join('')+cells.join('');
+ const sorted=items.slice().sort((a,b)=>a.start.localeCompare(b.start));
+ $('bookingList').innerHTML=sorted.length?sorted.map(b=>`<article class="booking"><div><h3>${esc(b.guest)}</h3><p>${fmt(b.start)} a ${fmt(b.end)} · Limpeza: ${fmt(b.clean)}</p><p>Combinado: <b>${money(b.amount)}</b> · Recebido: <b>${money(b.received)}</b></p>${b.phone?`<p>WhatsApp: ${esc(b.phone)}</p>`:''}${b.email?`<p>E-mail: ${esc(b.email)}</p>`:''}${b.guests?`<p>Hóspedes: ${esc(b.guests)}</p>`:''}${b.source?`<p>Origem: ${esc(b.source)}</p>`:''}${b.arrival||b.departure?`<p>Horários: chegada ${esc(b.arrival||'—')} · saída ${esc(b.departure||'—')}</p>`:''}${b.notes?`<p>Anotações: ${esc(b.notes)}</p>`:''}<span class="status ${Number(b.received)>=Number(b.amount)?'paid':'pending'}">${Number(b.received)>=Number(b.amount)?'Pago':'Pendente'}</span></div><div class="booking-actions no-print"><button class="secondary smallbtn" data-edit="${b.id}">Editar</button> <button class="danger smallbtn" data-del="${b.id}">Excluir</button></div></article>`).join(''):'<div class="empty">Nenhuma reserva neste mês. Os dias aparecem como livres no calendário.</div>';
+}
+function fmt(s){return parseDate(s).toLocaleDateString('pt-BR')}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function reset(){editing=null;$('bookingForm').reset();$('received').value='0';$('formTitle').textContent='Adicionar reserva';$('saveBtn').textContent='Salvar reserva';$('cancelEdit').hidden=true}
+$('bookingForm').addEventListener('submit',e=>{
+ e.preventDefault();const start=$('start').value,end=$('end').value,amount=Number($('amount').value),received=Number($('received').value||0);
+ if(end<start){alert('A data de saída precisa ser igual ou posterior à entrada.');return}
+ if(received>amount){if(!confirm('O valor recebido é maior que o valor combinado. Deseja continuar?'))return}
+ const clean=plusDay(end);
+ if(overlaps(start,clean)){alert('Conflito de datas: esta reserva coincide com outra hospedagem ou com um dia de limpeza. Escolha outro período.');return}
+ const b={id:editing||String(Date.now()),guest:$('guest').value.trim(),phone:$('phone').value.trim(),email:$('email').value.trim(),guests:$('guests').value,source:$('source').value,arrival:$('arrival').value,departure:$('departure').value,start,end,clean,amount,received,notes:$('notes').value.trim()};
+ if($('paid').checked)b.received=amount;
+ if(editing){bookings=bookings.map(x=>x.id===editing?b:x)}else bookings.push(b);
+ save();reset();cursor=new Date(parseDate(start).getFullYear(),parseDate(start).getMonth(),1);render();
+});
+$('paid').addEventListener('change',e=>{if(e.target.checked)$('received').value=$('amount').value||'0'});
+$('amount').addEventListener('input',()=>{if($('paid').checked)$('received').value=$('amount').value});
+$('cancelEdit').onclick=reset;
+$('bookingList').addEventListener('click',e=>{
+ const id=e.target.dataset.edit||e.target.dataset.del;if(!id)return;
+ const b=bookings.find(x=>x.id===id);if(!b)return;
+ if(e.target.dataset.edit){editing=id;$('guest').value=b.guest;$('phone').value=b.phone||'';$('email').value=b.email||'';$('guests').value=b.guests||'';$('source').value=b.source||'';$('arrival').value=b.arrival||'';$('departure').value=b.departure||'';$('start').value=b.start;$('end').value=b.end;$('amount').value=b.amount;$('received').value=b.received;$('paid').checked=Number(b.received)>=Number(b.amount);$('notes').value=b.notes||'';$('formTitle').textContent='Editar reserva';$('saveBtn').textContent='Salvar alterações';$('cancelEdit').hidden=false;$('formPanel').scrollIntoView({behavior:'smooth'})}
+ else if(confirm(`Excluir a reserva de ${b.guest}?`)){bookings=bookings.filter(x=>x.id!==id);save();render()}
+});
+$('prev').onclick=()=>{cursor.setMonth(cursor.getMonth()-1);render()};
+$('next').onclick=()=>{cursor.setMonth(cursor.getMonth()+1);render()};
+$('today').onclick=()=>{cursor=new Date();cursor.setDate(1);render()};
+$('exportPdf').onclick=()=>{window.print()};
+$('backup').onclick=()=>{const blob=new Blob([JSON.stringify(bookings,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='backup-agenda-apartamento.json';a.click();URL.revokeObjectURL(url)};
+$('restoreBtn').onclick=()=>$('restoreFile').click();
+$('restoreFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());if(!Array.isArray(data)||!data.every(b=>b.id&&b.start&&b.end&&b.clean)){throw Error()}if(confirm('Importar este backup? As reservas atuais serão substituídas.')){bookings=data;save();render();alert('Backup importado com sucesso.')}}catch{alert('Não foi possível ler esse arquivo de backup.')}e.target.value=''};
+load();render();
+})();
+</script>
+</body></html>
