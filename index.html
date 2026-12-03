@@ -71,7 +71,7 @@ textarea{min-height:70px;resize:vertical}.full{grid-column:1/-1}.checkrow{displa
 <nav class="appnav no-print"><a href="#calendarPanel">▦ Calendário</a><a href="#formPanel">＋ Reserva</a><a href="#bookingListPanel">☷ Reservas</a></nav>
 <section class="stats" aria-label="Resumo do mês">
  <div class="stat"><small>Reservas no mês</small><strong id="sBookings">0</strong></div>
- <div class="stat"><small>Valor combinado</small><strong id="sTotal">R$ 0</strong></div>
+ <div class="stat"><small>Total das locações</small><strong id="sTotal">R$ 0</strong></div>
  <div class="stat"><small>Já recebido</small><strong id="sPaid">R$ 0</strong></div>
  <div class="stat"><small>A receber</small><strong id="sDue">R$ 0</strong></div>
 </section>
@@ -100,15 +100,18 @@ textarea{min-height:70px;resize:vertical}.full{grid-column:1/-1}.checkrow{displa
    <div><label for="source">Origem da reserva (opcional)</label><select id="source"><option value="">Selecione, se desejar</option><option>Direta</option><option>Airbnb</option><option>Booking.com</option><option>Indicação</option><option>Outra plataforma</option></select></div>
    <div><label for="start">Entrada</label><input id="start" type="date" required></div>
    <div><label for="end">Saída</label><input id="end" type="date" required></div>
-   <div><label for="amount">Valor combinado (R$)</label><input id="amount" type="number" min="0" step="0.01" required placeholder="0,00"></div>
-   <div><label for="received">Valor recebido (R$)</label><input id="received" type="number" min="0" step="0.01" value="0" placeholder="0,00"></div>
+   <div><label for="amount">Valor da hospedagem (R$)</label><input id="amount" type="number" min="0" step="0.01" required placeholder="0,00"></div>
+   <div><label for="cleaningFee">Taxa de limpeza negociada (R$)</label><input id="cleaningFee" type="number" min="0" step="0.01" value="0" placeholder="0,00"></div>
+   <div><label for="energyCharge">Energia elétrica cobrada após a locação (R$)</label><input id="energyCharge" type="number" min="0" step="0.01" value="0" placeholder="Informar após a estadia"></div>
+   <div><label for="received">Total recebido (R$)</label><input id="received" type="number" min="0" step="0.01" value="0" placeholder="0,00"></div>
+   <div class="full" style="background:#f4f7f8;border-radius:10px;padding:11px"><div style="font-size:12px;color:#53636c">Total da locação (hospedagem + limpeza + energia)</div><strong id="liveTotal" style="font-size:20px;color:#173b52">R$ 0,00</strong><div class="note">A energia será apenas registrada por você em reais, sem cálculo de consumo.</div></div>
    <div class="full"><label class="checkrow"><input id="paid" type="checkbox"> Pagamento integral recebido</label></div>
    <div><label for="arrival">Horário previsto de chegada (opcional)</label><input id="arrival" type="time"></div>
    <div><label for="departure">Horário previsto de saída (opcional)</label><input id="departure" type="time"></div>
    <div class="full"><label for="notes">Anotações sobre o contato ou a reserva (opcional)</label><textarea id="notes" maxlength="2000" placeholder="Escreva aqui qualquer informação importante: combinações, preferências, pedidos, sinal, detalhes da estadia..."></textarea></div>
   </div>
   <div class="formactions"><button class="primary" type="submit" id="saveBtn">Salvar reserva</button><button class="secondary" type="button" id="cancelEdit" hidden>Cancelar edição</button></div>
-  <div class="note">Os dados ficam salvos neste navegador e neste aparelho. Exporte um backup regularmente para não perder seus registros.</div>
+  <div class="note" id="saveNote">Ao salvar ou editar, a reserva atualiza a base de dados armazenada neste aparelho. Os totais são recalculados automaticamente. Exporte um backup regularmente.</div>
  </form>
 </section>
 <section class="panel" id="bookingListPanel">
@@ -123,18 +126,19 @@ const KEY='agenda_apartamento_jp_v1';
 let bookings=[];let cursor=new Date();cursor.setDate(1);let editing=null;
 const $=id=>document.getElementById(id);
 const money=n=>(Number(n)||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const reservationTotal=b=>Number(b.amount||0)+Number(b.cleaningFee||0)+Number(b.energyCharge||0);
 const parseDate=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d,12)};
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const plusDay=s=>{let d=parseDate(s);d.setDate(d.getDate()+1);return iso(d)};
 const monthName=d=>d.toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
 function load(){try{bookings=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(bookings))bookings=[]}catch{bookings=[]}}
-function save(){localStorage.setItem(KEY,JSON.stringify(bookings))}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(bookings));return true}catch(err){alert('Não foi possível gravar os dados neste aparelho. Verifique o espaço disponível e as permissões do navegador.');return false}}
 function overlaps(a,b){return bookings.some(x=>x.id!==editing && a<=x.clean && b>=x.start)}
 function monthBookings(){let first=iso(new Date(cursor.getFullYear(),cursor.getMonth(),1));let last=iso(new Date(cursor.getFullYear(),cursor.getMonth()+1,0));return bookings.filter(b=>b.start<=last&&b.clean>=first)}
 function render(){
  const y=cursor.getFullYear(),m=cursor.getMonth(),first=new Date(y,m,1),offset=(first.getDay()+6)%7,days=new Date(y,m+1,0).getDate();
  $('monthLabel').textContent=monthName(cursor);$('printMonth').textContent=monthName(cursor);
- const items=monthBookings();let total=items.reduce((s,b)=>s+Number(b.amount||0),0),received=items.reduce((s,b)=>s+Number(b.received||0),0);
+ const items=monthBookings();let total=items.reduce((s,b)=>s+reservationTotal(b),0),received=items.reduce((s,b)=>s+Number(b.received||0),0);
  $('sBookings').textContent=items.length;$('sTotal').textContent=money(total);$('sPaid').textContent=money(received);$('sDue').textContent=money(Math.max(0,total-received));
  const cells=[];const today=iso(new Date());
  for(let i=0;i<42;i++){
@@ -142,36 +146,37 @@ function render(){
   let stay=bookings.find(b=>ds>=b.start&&ds<=b.end);
   let clean=bookings.find(b=>ds===b.clean);
   let cls=inMonth?'free':'muted',tag='Livre',guest='',amt='';
-  if(stay){cls='booked';tag='Hospedagem';guest=stay.guest;amt=money(stay.amount)}
+  if(stay){cls='booked';tag='Hospedagem';guest=stay.guest;amt=money(reservationTotal(stay))}
   else if(clean){cls='clean';tag='Limpeza';guest=clean.guest}
   cells.push(`<div class="day ${cls} ${ds===today?'today':''}"><div class="daynum">${date.getDate()}</div>${inMonth?`<span class="tag">${tag}</span><div class="guest">${esc(guest)}</div>${stay?`<div class="money">${amt}</div>`:''}`:''}</div>`);
  }
  $('calendar').innerHTML=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'].map(x=>`<div class="weekday">${x}</div>`).join('')+cells.join('');
  const sorted=items.slice().sort((a,b)=>a.start.localeCompare(b.start));
- $('bookingList').innerHTML=sorted.length?sorted.map(b=>`<article class="booking"><div><h3>${esc(b.guest)}</h3><p>${fmt(b.start)} a ${fmt(b.end)} · Limpeza: ${fmt(b.clean)}</p><p>Combinado: <b>${money(b.amount)}</b> · Recebido: <b>${money(b.received)}</b></p>${b.phone?`<p>WhatsApp: ${esc(b.phone)}</p>`:''}${b.email?`<p>E-mail: ${esc(b.email)}</p>`:''}${b.guests?`<p>Hóspedes: ${esc(b.guests)}</p>`:''}${b.source?`<p>Origem: ${esc(b.source)}</p>`:''}${b.arrival||b.departure?`<p>Horários: chegada ${esc(b.arrival||'—')} · saída ${esc(b.departure||'—')}</p>`:''}${b.notes?`<p>Anotações: ${esc(b.notes)}</p>`:''}<span class="status ${Number(b.received)>=Number(b.amount)?'paid':'pending'}">${Number(b.received)>=Number(b.amount)?'Pago':'Pendente'}</span></div><div class="booking-actions no-print"><button class="secondary smallbtn" data-edit="${b.id}">Editar</button> <button class="danger smallbtn" data-del="${b.id}">Excluir</button></div></article>`).join(''):'<div class="empty">Nenhuma reserva neste mês. Os dias aparecem como livres no calendário.</div>';
+ $('bookingList').innerHTML=sorted.length?sorted.map(b=>`<article class="booking"><div><h3>${esc(b.guest)}</h3><p>${fmt(b.start)} a ${fmt(b.end)} · Limpeza: ${fmt(b.clean)}</p><p>Hospedagem: <b>${money(b.amount)}</b> · Limpeza: <b>${money(b.cleaningFee||0)}</b> · Energia: <b>${money(b.energyCharge||0)}</b></p><p>Total da locação: <b>${money(reservationTotal(b))}</b> · Recebido: <b>${money(b.received)}</b> · Saldo: <b>${money(Math.max(0,reservationTotal(b)-Number(b.received||0)))}</b></p>${b.phone?`<p>WhatsApp: ${esc(b.phone)}</p>`:''}${b.email?`<p>E-mail: ${esc(b.email)}</p>`:''}${b.guests?`<p>Hóspedes: ${esc(b.guests)}</p>`:''}${b.source?`<p>Origem: ${esc(b.source)}</p>`:''}${b.arrival||b.departure?`<p>Horários: chegada ${esc(b.arrival||'—')} · saída ${esc(b.departure||'—')}</p>`:''}${b.notes?`<p>Anotações: ${esc(b.notes)}</p>`:''}<span class="status ${Number(b.received)>=reservationTotal(b)?'paid':'pending'}">${Number(b.received)>=reservationTotal(b)?'Pago':'Pendente'}</span></div><div class="booking-actions no-print"><button class="secondary smallbtn" data-edit="${b.id}">Editar</button> <button class="danger smallbtn" data-del="${b.id}">Excluir</button></div></article>`).join(''):'<div class="empty">Nenhuma reserva neste mês. Os dias aparecem como livres no calendário.</div>';
 }
 function fmt(s){return parseDate(s).toLocaleDateString('pt-BR')}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function reset(){editing=null;$('bookingForm').reset();$('received').value='0';$('formTitle').textContent='Adicionar reserva';$('saveBtn').textContent='Salvar reserva';$('cancelEdit').hidden=true}
+function updateTotalPreview(){const total=Number($('amount').value||0)+Number($('cleaningFee').value||0)+Number($('energyCharge').value||0);$('liveTotal').textContent=money(total)}
+function reset(){editing=null;$('bookingForm').reset();$('received').value='0';$('cleaningFee').value='0';$('energyCharge').value='0';$('liveTotal').textContent=money(0);$('formTitle').textContent='Adicionar reserva';$('saveBtn').textContent='Salvar reserva';$('cancelEdit').hidden=true}
 $('bookingForm').addEventListener('submit',e=>{
- e.preventDefault();const start=$('start').value,end=$('end').value,amount=Number($('amount').value),received=Number($('received').value||0);
+ e.preventDefault();const start=$('start').value,end=$('end').value,amount=Number($('amount').value),cleaningFee=Number($('cleaningFee').value||0),energyCharge=Number($('energyCharge').value||0),received=Number($('received').value||0),total=amount+cleaningFee+energyCharge;
  if(end<start){alert('A data de saída precisa ser igual ou posterior à entrada.');return}
- if(received>amount){if(!confirm('O valor recebido é maior que o valor combinado. Deseja continuar?'))return}
+ if(received>total){if(!confirm('O valor recebido é maior que o total da locação. Deseja continuar?'))return}
  const clean=plusDay(end);
  if(overlaps(start,clean)){alert('Conflito de datas: esta reserva coincide com outra hospedagem ou com um dia de limpeza. Escolha outro período.');return}
- const b={id:editing||String(Date.now()),guest:$('guest').value.trim(),phone:$('phone').value.trim(),email:$('email').value.trim(),guests:$('guests').value,source:$('source').value,arrival:$('arrival').value,departure:$('departure').value,start,end,clean,amount,received,notes:$('notes').value.trim()};
- if($('paid').checked)b.received=amount;
+ const b={id:editing||String(Date.now()),guest:$('guest').value.trim(),phone:$('phone').value.trim(),email:$('email').value.trim(),guests:$('guests').value,source:$('source').value,arrival:$('arrival').value,departure:$('departure').value,start,end,clean,amount,cleaningFee,energyCharge,received,notes:$('notes').value.trim()};
+ if($('paid').checked)b.received=total;
  if(editing){bookings=bookings.map(x=>x.id===editing?b:x)}else bookings.push(b);
- save();reset();cursor=new Date(parseDate(start).getFullYear(),parseDate(start).getMonth(),1);render();
+ if(!save())return;reset();cursor=new Date(parseDate(start).getFullYear(),parseDate(start).getMonth(),1);render();$('saveNote').textContent='Reserva salva na base de dados deste aparelho. Totais e saldo atualizados automaticamente.';
 });
-$('paid').addEventListener('change',e=>{if(e.target.checked)$('received').value=$('amount').value||'0'});
-$('amount').addEventListener('input',()=>{if($('paid').checked)$('received').value=$('amount').value});
+$('paid').addEventListener('change',e=>{if(e.target.checked){const total=Number($('amount').value||0)+Number($('cleaningFee').value||0)+Number($('energyCharge').value||0);$('received').value=total.toFixed(2)}updateTotalPreview()});
+['amount','cleaningFee','energyCharge'].forEach(id=>$(id).addEventListener('input',()=>{if($('paid').checked)$('paid').checked=false;updateTotalPreview()}));
 $('cancelEdit').onclick=reset;
 $('bookingList').addEventListener('click',e=>{
  const id=e.target.dataset.edit||e.target.dataset.del;if(!id)return;
  const b=bookings.find(x=>x.id===id);if(!b)return;
- if(e.target.dataset.edit){editing=id;$('guest').value=b.guest;$('phone').value=b.phone||'';$('email').value=b.email||'';$('guests').value=b.guests||'';$('source').value=b.source||'';$('arrival').value=b.arrival||'';$('departure').value=b.departure||'';$('start').value=b.start;$('end').value=b.end;$('amount').value=b.amount;$('received').value=b.received;$('paid').checked=Number(b.received)>=Number(b.amount);$('notes').value=b.notes||'';$('formTitle').textContent='Editar reserva';$('saveBtn').textContent='Salvar alterações';$('cancelEdit').hidden=false;$('formPanel').scrollIntoView({behavior:'smooth'})}
- else if(confirm(`Excluir a reserva de ${b.guest}?`)){bookings=bookings.filter(x=>x.id!==id);save();render()}
+ if(e.target.dataset.edit){editing=id;$('guest').value=b.guest;$('phone').value=b.phone||'';$('email').value=b.email||'';$('guests').value=b.guests||'';$('source').value=b.source||'';$('arrival').value=b.arrival||'';$('departure').value=b.departure||'';$('start').value=b.start;$('end').value=b.end;$('amount').value=b.amount;$('cleaningFee').value=b.cleaningFee||0;$('energyCharge').value=b.energyCharge||0;$('received').value=b.received;$('paid').checked=Number(b.received)>=reservationTotal(b);updateTotalPreview();$('notes').value=b.notes||'';$('formTitle').textContent='Editar reserva';$('saveBtn').textContent='Salvar alterações';$('cancelEdit').hidden=false;$('formPanel').scrollIntoView({behavior:'smooth'})}
+ else if(confirm(`Excluir a reserva de ${b.guest}?`)){const previous=bookings;bookings=bookings.filter(x=>x.id!==id);if(save()){render()}else{bookings=previous}}
 });
 $('prev').onclick=()=>{cursor.setMonth(cursor.getMonth()-1);render()};
 $('next').onclick=()=>{cursor.setMonth(cursor.getMonth()+1);render()};
@@ -179,8 +184,8 @@ $('today').onclick=()=>{cursor=new Date();cursor.setDate(1);render()};
 $('exportPdf').onclick=()=>{window.print()};
 $('backup').onclick=()=>{const blob=new Blob([JSON.stringify(bookings,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='backup-agenda-apartamento.json';a.click();URL.revokeObjectURL(url)};
 $('restoreBtn').onclick=()=>$('restoreFile').click();
-$('restoreFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());if(!Array.isArray(data)||!data.every(b=>b.id&&b.start&&b.end&&b.clean)){throw Error()}if(confirm('Importar este backup? As reservas atuais serão substituídas.')){bookings=data;save();render();alert('Backup importado com sucesso.')}}catch{alert('Não foi possível ler esse arquivo de backup.')}e.target.value=''};
-load();render();
+$('restoreFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());if(!Array.isArray(data)||!data.every(b=>b.id&&b.start&&b.end&&b.clean)){throw Error()}if(confirm('Importar este backup? As reservas atuais serão substituídas.')){const previous=bookings;bookings=data;if(save()){render();alert('Backup importado com sucesso.')}else{bookings=previous}}}catch{alert('Não foi possível ler esse arquivo de backup.')}e.target.value=''};
+load();bookings=bookings.map(b=>({...b,cleaningFee:Number(b.cleaningFee||0),energyCharge:Number(b.energyCharge||0)}));render();updateTotalPreview();
 })();
 </script>
 </body></html>
